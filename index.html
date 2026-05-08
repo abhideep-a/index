@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Abhideep Anilkumar — Computer Animation & VFX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --surface: #ede8df;
+      --surface2: #e4ddd2;
+      --border: rgba(60,45,30,0.15);
+      --text: #1a1208;
+      --muted: #7a6e5f;
+      --accent: #b5390a;
+      --accent2: #2a6e3f;
+      --accent3: #7a3a8a;
+      --gold: #8a5c10;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: multiply;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(181,57,10,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.18s ease, width 0.25s, height 0.25s, border-color 0.2s;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* PAPER TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9990;
+      opacity: 0.5;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 48px;
+      background: linear-gradient(to bottom, rgba(245,240,232,0.97), transparent);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid transparent;
+    }
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 30%, rgba(181,57,10,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 15% 80%, rgba(138,92,16,0.05) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 80% at 50% 50%, rgba(42,110,63,0.03) 0%, transparent 70%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(60,45,30,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(60,45,30,0.06) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at 50% 50%, black 30%, transparent 80%);
+    }
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-tag::before {
+      content: '';
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(56px, 8vw, 120px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      position: relative;
+      z-index: 1;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-sub {
+      margin-top: 32px;
+      display: flex; align-items: center; gap: 48px;
+    }
+    .hero-desc {
+      max-width: 380px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .hero-scroll {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      margin-left: auto;
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
+    /* SECTIONS WRAPPER */
+    section { padding: 120px 48px; }
+
+    /* ABOUT */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .about-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 28px;
+    }
+    .about-text p {
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .about-text p strong { color: var(--text); font-weight: 500; }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .skill-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .skill-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .skill-chip span {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    /* WORK / PROJECTS */
+    .work-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 64px;
+    }
+    .work-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 5vw, 64px);
+      font-weight: 900;
+    }
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      transition: border-color 0.3s;
+      display: flex; flex-direction: column;
+    }
+    .project-card:first-child {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at var(--mx, 50%) var(--my, 50%), rgba(181,57,10,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .project-card:hover { border-color: rgba(181,57,10,0.3); }
+    .project-card:hover::before { opacity: 1; }
+    .project-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      margin-bottom: 20px;
+    }
+    .project-tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 2px;
+      margin-bottom: 20px;
+    }
+    .project-tag.blue { background: var(--accent2); }
+    .project-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+    .project-card p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .project-detail {
+      margin-top: auto;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .detail-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 2px;
+    }
+    .project-visual {
+      width: 100%;
+      height: 320px;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .project-visual-inner {
+      width: 100%; height: 100%;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated scene for project 1 — Grassy Room */
+    .scene-grass {
+      width: 100%; height: 100%;
+      background: linear-gradient(180deg, #0d1a0d 0%, #0a160a 50%, #060e06 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .scene-grass .floor {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 45%;
+      background: linear-gradient(180deg, #1a3a1a, #0d1f0d);
+      border-radius: 60% 60% 0 0 / 20% 20% 0 0;
+    }
+    .scene-grass .glow-ball {
+      position: absolute;
+      top: 20%; left: 50%;
+      transform: translateX(-50%);
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(100,255,100,0.9), rgba(50,200,50,0.3), transparent 70%);
+      animation: float 3s ease-in-out infinite;
+      filter: blur(2px);
+    }
+    @keyframes float { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-12px)} }
+    .scene-grass .blade {
+      position: absolute;
+      bottom: 42%;
+      width: 3px;
+      background: linear-gradient(to top, #2a5a2a, #5aff5a);
+      border-radius: 2px 2px 0 0;
+      transform-origin: bottom center;
+      animation: sway 2s ease-in-out infinite;
+    }
+    @keyframes sway { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+    .scene-grass .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(120,255,120,0.6);
+      animation: rise linear infinite;
+    }
+    @keyframes rise { 0%{transform:translateY(0) scale(1);opacity:0.6} 100%{transform:translateY(-200px) scale(0);opacity:0} }
+    .scene-label {
+      position: absolute;
+      bottom: 16px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: rgba(100,255,100,0.5);
+      text-transform: uppercase;
+    }
+
+    /* Animated scene for project 2 — Neon City */
+    .scene-city {
+      width: 100%; height: 100%;
+      background: linear-gradient(180deg, #030610 0%, #050b1e 60%, #080818 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .scene-city .building {
+      position: absolute;
+      bottom: 0;
+      background: #0c0c1a;
+      border-top: 1px solid rgba(96,200,240,0.3);
+    }
+    .scene-city .window {
+      position: absolute;
+      background: rgba(96,200,240,0.7);
+      border-radius: 1px;
+      animation: blink 3s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .scene-city .neon-line {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #60c8f0, #f060a8, transparent);
+      animation: neonPulse 2s ease-in-out infinite;
+    }
+    @keyframes neonPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+    .scene-city .rain {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+    }
+    .scene-city .raindrop {
+      position: absolute;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(96,200,240,0.4));
+      animation: fall linear infinite;
+    }
+    @keyframes fall { 0%{transform:translateY(-20px)} 100%{transform:translateY(400px)} }
+    .scene-city .label {
+      position: absolute;
+      bottom: 16px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: rgba(96,200,240,0.5);
+      text-transform: uppercase;
+    }
+
+    /* PROCESS */
+    .process { background: var(--surface2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .process-inner {
+      max-width: 900px; margin: 0 auto;
+    }
+    .process h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 900;
+      margin-bottom: 56px;
+      text-align: center;
+    }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .process-step {
+      padding: 32px 24px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .process-step:hover { border-color: rgba(181,57,10,0.25); }
+    .step-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .step-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .process-step h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .process-step p {
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    /* CONTACT */
+    .contact {
+      min-height: 60vh;
+      display: flex; flex-direction: column; justify-content: center;
+      max-width: 800px;
+    }
+    .contact h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(44px, 6vw, 80px);
+      font-weight: 900;
+      line-height: 1.0;
+      margin-bottom: 40px;
+    }
+    .contact h2 em { font-style: italic; color: var(--gold); }
+    .contact-row {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .contact-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px 28px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .contact-item:hover {
+      border-color: var(--accent);
+      background: rgba(181,57,10,0.04);
+    }
+    .contact-item-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .contact-item-value {
+      font-size: 14px;
+      color: var(--text);
+    }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--accent);
+      color: #f5f0e8;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 500;
+      padding: 18px 36px;
+      border-radius: 2px;
+      text-decoration: none;
+      border: none; cursor: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .cta-btn:hover { background: #8f2c06; transform: translateY(-2px); }
+    .cta-btn svg { transition: transform 0.2s; }
+    .cta-btn:hover svg { transform: translateX(4px); }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer p {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+    }
+    .footer-accent {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+    }
+
+    /* DIVIDER */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 0 48px;
+      width: calc(100% - 96px);
+    }
+
+    /* RETRO DECORATIVE RULE */
+    .retro-rule {
+      display: flex; align-items: center; gap: 16px;
+      margin: 0 48px 0;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+    }
+    .retro-rule::before, .retro-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* FADE IN */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* FEEDBACK */
+    .feedback-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .feedback-inner { max-width: 860px; }
+    .feedback-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 40px 48px;
+      position: relative;
+      margin-bottom: 24px;
+      transition: border-color 0.3s;
+    }
+    .feedback-card:hover { border-color: var(--gold); border-left-color: var(--gold); }
+    .feedback-quote-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 96px;
+      line-height: 0.6;
+      color: var(--gold);
+      opacity: 0.25;
+      position: absolute;
+      top: 28px; left: 32px;
+      user-select: none;
+    }
+    .feedback-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-style: italic;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 24px;
+      padding-left: 20px;
+    }
+    .feedback-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-left: 20px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .feedback-author {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .feedback-author span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+      letter-spacing: 0.08em;
+    }
+    .feedback-stars {
+      color: var(--gold);
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+    .feedback-context {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px 36px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feedback-stat { text-align: center; }
+    .feedback-stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .feedback-stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+
+    .gallery-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 56px;
+    }
+    .gallery-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 5vw, 64px);
+      font-weight: 900;
+    }
+    .gallery-filter {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 2px;
+      cursor: none;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(181,57,10,0.06);
+    }
+    .gallery-masonry {
+      columns: 3;
+      column-gap: 16px;
+    }
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: none;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .gallery-item:hover {
+      border-color: rgba(181,57,10,0.4);
+      transform: translateY(-3px);
+    }
+    .gallery-item img,
+    .gallery-item video {
+      width: 100%;
+      display: block;
+      border-radius: 3px;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img,
+    .gallery-item:hover video {
+      transform: scale(1.03);
+    }
+    .gallery-item video {
+      max-height: 420px;
+      object-fit: cover;
+    }
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,18,8,0.88) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 20px;
+      border-radius: 3px;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #f5f0e8;
+    }
+    .gallery-overlay-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #e8b58a;
+    }
+    .gallery-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(245,240,232,0.92);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 2px;
+      backdrop-filter: blur(4px);
+    }
+    .gallery-badge.video-badge { color: var(--accent2); border-color: rgba(42,110,63,0.3); }
+
+    /* LIGHTBOX */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0;
+      z-index: 5000;
+      background: rgba(26,18,8,0.94);
+      align-items: center; justify-content: center;
+      padding: 40px;
+      backdrop-filter: blur(8px);
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1100px;
+      width: 100%;
+      position: relative;
+    }
+    .lightbox-inner img,
+    .lightbox-inner video {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      max-height: 80vh;
+      object-fit: contain;
+    }
+    .lightbox-close {
+      position: fixed; top: 24px; right: 32px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: none; border: none; cursor: none;
+      transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: var(--accent); }
+    .lightbox-caption {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .lightbox-caption h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .lightbox-caption p {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 20px 24px; }
+      section { padding: 80px 24px; }
+      .hero { padding: 0 24px 60px; }
+      .about { grid-template-columns: 1fr; gap: 48px; }
+      .project-grid { grid-template-columns: 1fr; }
+      .project-card:first-child { grid-template-columns: 1fr; }
+      .process-steps { grid-template-columns: 1fr 1fr; }
+      .gallery-masonry { columns: 1; }
+      .gallery-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+      footer { padding: 32px 24px; flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Abhideep Anilkumar</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#work">Work</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#feedback">Feedback</a>
+    <a href="#process">Process</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Computer Animation & Visual Effects</div>
+  <h1>Making<br><em>Worlds</em><br>From Code</h1>
+  <div class="hero-sub">
+    <p class="hero-desc">3D Artist specialising in environment modelling, look development, and visual effects — crafting immersive digital spaces with cinematic precision.</p>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about fade-in">
+    <div class="about-text">
+      <div class="section-label">About Me</div>
+      <h2>Crafting Detail.<br>Building <em style="font-style:italic;color:var(--gold)">Worlds.</em></h2>
+      <p>I'm a Computer Animation & Visual Effects artist with a passion for <strong>environment modelling</strong> and photorealistic rendering. My work lives at the intersection of technical skill and artistic vision — from hi-poly hero assets to full scene look development.</p>
+      <p>Whether I'm building a complex organic environment for a studio pipeline or a stylised world for a personal project, I obsess over the details that make a viewer say <strong><em>"wait — is that real?"</em></strong></p>
+      <p>Based in the UK. Open to studio work, freelance collaborations, and favours for friends.</p>
+    </div>
+    <div>
+      <div class="section-label">Skills & Tools</div>
+      <div class="skills-grid">
+        <div class="skill-chip"><span>🌿</span>Environment Modelling</div>
+        <div class="skill-chip"><span>✨</span>VFX & Simulation</div>
+        <div class="skill-chip"><span>💡</span>Look Development</div>
+        <div class="skill-chip"><span>🎞</span>Compositing</div>
+        <div class="skill-chip"><span>🧊</span>Maya / Blender</div>
+        <div class="skill-chip"><span>🔮</span>Houdini</div>
+        <div class="skill-chip"><span>🎨</span>Substance Painter</div>
+        <div class="skill-chip"><span>🖥</span>Nuke / After Effects</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="retro-rule">✦ ✦ ✦</div>
+
+<!-- WORK -->
+<section id="work" style="padding-top:80px;">
+  <div class="work-header fade-in">
+    <div>
+      <div class="section-label">Selected Projects</div>
+      <h2>The Work</h2>
+    </div>
+    <p style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;max-width:220px;text-align:right;">2 projects — environment modelling, VFX, favoured commissions</p>
+  </div>
+
+  <div class="project-grid">
+
+    <!-- PROJECT 1: GRASSY ROOM -->
+    <div class="project-card fade-in" id="card1">
+      <div>
+        <div class="project-num">01 / 02</div>
+        <div class="project-tag">Favour Commission</div>
+        <h3>The Grassy Room</h3>
+        <p>A studio friend needed a high-quality <strong>exemplar environment model</strong> to demonstrate hi-poly modelling standards to their team — a reference piece for pipeline onboarding and asset benchmarking. I built this as a favour: a fully realised interior room overtaken by organic growth, lush procedural grasses, and volumetric lighting.</p>
+        <p>The scene features custom-sculpted grass blades using Blender's geometry nodes, hand-painted tileable moss and soil textures in Substance Painter, and a final render pipeline set up in Cycles with HDRI lighting for maximum realism. Every surface tells a story of slow organic reclamation.</p>
+        <p style="font-size:13px;color:rgba(200,240,96,0.7);font-family:'DM Mono',monospace;letter-spacing:0.08em;">Delivered as a favour — no charge. Pure craft.</p>
+        <div class="project-detail">
+          <span class="detail-tag">Blender</span>
+          <span class="detail-tag">Geometry Nodes</span>
+          <span class="detail-tag">Substance Painter</span>
+          <span class="detail-tag">Cycles Render</span>
+          <span class="detail-tag">Hi-Poly Modelling</span>
+          <span class="detail-tag">Look Development</span>
+        </div>
+      </div>
+      <div class="project-visual">
+        <div class="project-visual-inner" style="overflow:hidden;border-radius:4px;">
+          <img src="/mnt/user-data/uploads/Grassy_Room.png" alt="The Grassy Room — Environment Render" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.6s ease;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 2: NEON CITY -->
+    <div class="project-card fade-in" id="card2" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;">
+      <div class="project-visual" style="order:-1;">
+        <div class="project-visual-inner">
+          <div class="scene-city" id="cityScene">
+            <!-- Buildings and effects injected by JS -->
+            <div class="neon-line"></div>
+            <div class="rain" id="rainContainer"></div>
+            <div class="label">Neon City — VFX Environment</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="project-num">02 / 02</div>
+        <div class="project-tag blue">Personal Project</div>
+        <h3>Neon City: Rain District</h3>
+        <p>A self-initiated visual effects environment project — a rain-soaked <strong>cyberpunk cityscape</strong> built entirely from scratch as a personal technical challenge. The goal was to push my Houdini and Maya pipeline skills through the creation of a full VFX-ready city block with procedural rain simulation, wet-surface shaders, and neon light glow effects.</p>
+        <p>The scene uses a custom Houdini simulation for rain collision dynamics, with SOP-level instancing for the building geometry and a full ACES colour pipeline for the final composite in Nuke. The atmospheric glow and lens flare are practical — achieved with layered transparent geometry rather than post-process faking.</p>
+        <p style="font-size:13px;color:rgba(96,200,240,0.7);font-family:'DM Mono',monospace;letter-spacing:0.08em;">Personal study in procedural VFX pipeline.</p>
+        <div class="project-detail">
+          <span class="detail-tag">Houdini</span>
+          <span class="detail-tag">Maya</span>
+          <span class="detail-tag">Nuke</span>
+          <span class="detail-tag">ACES Pipeline</span>
+          <span class="detail-tag">VFX Simulation</span>
+          <span class="detail-tag">Procedural FX</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-top:80px;">
+  <div class="gallery-header fade-in">
+    <div>
+      <div class="section-label">Personal Works</div>
+      <h2>The Gallery</h2>
+    </div>
+    <div class="gallery-filter">
+      <button class="filter-btn active" onclick="filterGallery('all', this)">All</button>
+      <button class="filter-btn" onclick="filterGallery('render', this)">Renders</button>
+      <button class="filter-btn" onclick="filterGallery('animation', this)">Animations</button>
+    </div>
+  </div>
+
+  <div class="gallery-masonry fade-in" id="galleryGrid">
+
+    <!-- Grassy Room -->
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','Grassy_Room.png','The Grassy Room','Favour Commission · Environment · Blender · Cycles')">
+      <img src="/mnt/user-data/uploads/Grassy_Room.png" alt="The Grassy Room Environment Render" loading="lazy"/>
+      <div class="gallery-badge">Featured</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">The Grassy Room</div>
+        <div class="gallery-overlay-sub">Favour Commission · Environment · Blender</div>
+      </div>
+    </div>
+
+    <!-- Coffee Shop -->
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','Coffee_shop.png','Coffee Shop Scene','Isometric Low-Poly Environment · Blender · Cycles')">
+      <img src="/mnt/user-data/uploads/Coffee_shop.png" alt="Coffee Shop 3D Render" loading="lazy"/>
+      <div class="gallery-badge">Render</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Coffee Shop Scene</div>
+        <div class="gallery-overlay-sub">Isometric Low-Poly · Blender</div>
+      </div>
+    </div>
+
+    <!-- Video 1 (0001-0137) -->
+    <div class="gallery-item" data-type="animation" onclick="openLightbox('video','/mnt/user-data/uploads/0001-0137.mp4','Animation Reel — 0001 to 0137','3D Animation · Personal Work')">
+      <video src="/mnt/user-data/uploads/0001-0137.mp4" muted loop autoplay playsinline></video>
+      <div class="gallery-badge video-badge">▶ Animation</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Animation Sequence</div>
+        <div class="gallery-overlay-sub">3D Animation · Personal Work</div>
+      </div>
+    </div>
+
+    <!-- Telephone -->
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','telephone.png','Retro Telephone Still Life','Product Render · Stylised Props · Blender')">
+      <img src="/mnt/user-data/uploads/telephone.png" alt="Retro Telephone 3D Render" loading="lazy"/>
+      <div class="gallery-badge">Render</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Retro Telephone Still Life</div>
+        <div class="gallery-overlay-sub">Stylised Props · Blender</div>
+      </div>
+    </div>
+
+    <!-- Video 2 (1.mp4) -->
+    <div class="gallery-item" data-type="animation" onclick="openLightbox('video','/mnt/user-data/uploads/1.mp4','Motion Study','3D Animation · VFX · Personal Work')">
+      <video src="/mnt/user-data/uploads/1.mp4" muted loop autoplay playsinline></video>
+      <div class="gallery-badge video-badge">▶ Animation</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Motion Study</div>
+        <div class="gallery-overlay-sub">3D Animation · VFX</div>
+      </div>
+    </div>
+
+    <!-- Keyboard -->
+    <div class="gallery-item" data-type="render" onclick="openLightbox('img','Keyboard.png','Pastel Mechanical Keyboard','Product Visualisation · Hard Surface · Blender')">
+      <img src="/mnt/user-data/uploads/Keyboard.png" alt="Pastel Mechanical Keyboard 3D Render" loading="lazy"/>
+      <div class="gallery-badge">Render</div>
+      <div class="gallery-overlay">
+        <div class="gallery-overlay-title">Pastel Mechanical Keyboard</div>
+        <div class="gallery-overlay-sub">Hard Surface · Product Viz · Blender</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">✕ Close</button>
+  <div class="lightbox-inner" id="lightboxInner">
+    <div id="lightboxMedia"></div>
+    <div class="lightbox-caption">
+      <h3 id="lightboxTitle"></h3>
+      <p id="lightboxSub"></p>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+
+<section id="process" class="process">
+  <div class="process-inner fade-in">
+    <div class="section-label" style="justify-content:center;margin-bottom:16px;">How I Work</div>
+    <h2>The Process</h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <span class="step-icon">🔍</span>
+        <div class="step-num">01</div>
+        <h4>Research & Reference</h4>
+        <p>I build thorough reference boards before touching any software. Real-world materials, lighting conditions, and organic references ground everything in reality.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-icon">🧱</span>
+        <div class="step-num">02</div>
+        <h4>Block & Model</h4>
+        <p>Starting with rough proxy geometry, I establish scene scale and proportion before committing to hi-poly detail work and final topology.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-icon">🎨</span>
+        <div class="step-num">03</div>
+        <h4>Texture & Shade</h4>
+        <p>Every material is built with physically-based workflows — hand-painted maps, procedural layering, and real-world measured values where possible.</p>
+      </div>
+      <div class="process-step">
+        <span class="step-icon">💫</span>
+        <div class="step-num">04</div>
+        <h4>Light & Render</h4>
+        <p>Lighting is storytelling. I craft final renders that communicate mood and depth, with a full compositing pass to bring everything together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERVIEW FEEDBACK -->
+<section id="feedback" class="feedback-section">
+  <div class="feedback-inner fade-in">
+    <div class="section-label">Feedback & Recognition</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(36px,4vw,52px);font-weight:900;margin-bottom:16px;">What People <em style="font-style:italic;color:var(--gold)">Said</em></h2>
+    <p style="font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:48px;max-width:600px;">Honest feedback is how I grow. Below is feedback from a university-arranged industry interview, alongside a response from the studio friend I created the Grassy Room environment for.</p>
+
+    <!-- CARD 1: University Interviewer -->
+    <div class="feedback-card" style="margin-bottom:32px;">
+      <div class="feedback-quote-mark">"</div>
+      <div style="display:inline-block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:4px 12px;border-radius:2px;margin-bottom:20px;padding-left:20px;">University Industry Interview</div>
+
+      <p class="feedback-text" style="margin-bottom:12px;">
+        <strong style="font-style:normal;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--gold);display:block;margin-bottom:8px;">Part A — Research Depth · 4/5</strong>
+        I would have liked to have seen you go deeper into research for those companies and production houses recruiting at the moment — regarding what job titles they are specifically recruiting for.
+      </p>
+      <p class="feedback-text" style="margin-bottom:12px;">
+        <strong style="font-style:normal;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--gold);display:block;margin-bottom:8px;">Part B — Self Awareness · 10/15</strong>
+        Good to see the awareness of your current abilities and strengths and how you plan to overcome these. I am unsure what job role and advert you are referring to with these skills needed. Very best to you in your future career.
+      </p>
+      <p class="feedback-text">
+        You did not mention any part-time or volunteering work or any industry experience. You also didn't once mention how important it is to get industry experience, networking, or having contacts in the industry.
+      </p>
+      <div class="feedback-meta">
+        <div class="feedback-author">
+          Industry Interviewer
+          <span>University-Arranged Interview · 2024/25</span>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:0.1em;">14 / 20</div>
+      </div>
+    </div>
+
+    <!-- CARD 2: Studio Friend — Grassy Room -->
+    <div class="feedback-card" style="border-left-color:var(--accent2);">
+      <div class="feedback-quote-mark" style="color:var(--accent2);">"</div>
+      <div style="display:inline-block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--bg);background:var(--accent2);padding:4px 12px;border-radius:2px;margin-bottom:20px;padding-left:20px;">The Grassy Room — Studio Feedback</div>
+      <p class="feedback-text">
+        I asked Abhideep to create an exemplar environment model for our studio — something the team could reference for hi-poly modelling standards. What he delivered completely exceeded what I expected from a favour. The scene has a genuinely cinematic quality to it; the atmospheric lighting, the way the foliage layers and catches the light from the window, the wildflowers on the ground — it felt like a real space. It's become a genuine reference piece in our pipeline. His ability to work independently and deliver at this level without any back-and-forth is exactly the kind of reliability studios look for.
+      </p>
+      <div class="feedback-meta">
+        <div class="feedback-author">
+          Studio Friend & Collaborator
+          <span>Grassy Room Exemplar Commission · Personal Favour · 2024</span>
+        </div>
+        <div class="feedback-stars" style="color:var(--accent2);">★★★★★</div>
+      </div>
+    </div>
+
+    <div class="feedback-context">
+      <div class="feedback-stat">
+        <div class="feedback-stat-value">4/5</div>
+        <div class="feedback-stat-label">Research Depth</div>
+      </div>
+      <div class="feedback-stat">
+        <div class="feedback-stat-value">10/15</div>
+        <div class="feedback-stat-label">Self Awareness Score</div>
+      </div>
+      <div class="feedback-stat">
+        <div class="feedback-stat-value">★★★★★</div>
+        <div class="feedback-stat-label">Studio Delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- CONTACT -->
+
+<section id="contact">
+  <div class="contact fade-in">
+    <div class="section-label">Get In Touch</div>
+    <h2>Let's Build<br>Something <em>Real.</em></h2>
+    <div class="contact-row">
+      <a class="contact-item" href="mailto:ABHIDEEPANILKUMAR2@gmail.com">
+        <div class="contact-item-label">Email</div>
+        <div class="contact-item-value">ABHIDEEPANILKUMAR2@gmail.com</div>
+      </a>
+      <a class="contact-item" href="tel:07554468553">
+        <div class="contact-item-label">Phone</div>
+        <div class="contact-item-value">07554 468 553</div>
+      </a>
+      <a class="contact-item" href="#">
+        <div class="contact-item-label">Location</div>
+        <div class="contact-item-value">United Kingdom</div>
+      </a>
+      <a class="contact-item" href="#">
+        <div class="contact-item-label">Available For</div>
+        <div class="contact-item-value">Studio & Freelance Work</div>
+      </a>
+    </div>
+    <a class="cta-btn" href="mailto:ABHIDEEPANILKUMAR2@gmail.com">
+      Send a Message
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 — Abhideep Anilkumar</p>
+  <p class="footer-accent">Made with obsessive attention to detail.</p>
+  <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);">Built with <a href="https://www.framer.com" target="_blank" style="color:var(--accent);text-decoration:none;letter-spacing:0.1em;">Framer</a></p>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animRing() { rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animRing); }
+  animRing();
+  document.querySelectorAll('a, button, .project-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='52px'; ring.style.height='52px'; ring.style.borderColor='rgba(181,57,10,0.7)'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(181,57,10,0.4)'; });
+  });
+
+  // PROJECT CARD GLOW FOLLOW
+  document.querySelectorAll('.project-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 100;
+      const y = ((e.clientY - r.top) / r.height) * 100;
+      card.style.setProperty('--mx', x + '%');
+      card.style.setProperty('--my', y + '%');
+    });
+  });
+
+  // GRASS SCENE (only runs if animated scene element still exists)
+  (function buildGrass() {
+    const scene = document.getElementById('grassScene');
+    if (!scene) return;
+    for (let i = 0; i < 40; i++) {
+      const b = document.createElement('div');
+      b.className = 'blade';
+      b.style.cssText = `left:${Math.random()*100}%;height:${30+Math.random()*60}px;animation-delay:${Math.random()*2}s;animation-duration:${1.5+Math.random()*1.5}s;opacity:${0.5+Math.random()*0.5}`;
+      scene.appendChild(b);
+    }
+    for (let i = 0; i < 15; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const sz = 2 + Math.random()*4;
+      p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${30+Math.random()*20}%;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*3}s`;
+      scene.appendChild(p);
+    }
+  })();
+
+  // CITY SCENE
+  (function buildCity() {
+    const scene = document.getElementById('cityScene');
+    if (!scene) return;
+    const buildingData = [
+      {w:60,h:240,l:5},{w:80,h:180,l:80},{w:50,h:300,l:170},{w:90,h:200,l:230},{w:65,h:260,l:330},{w:75,h:160,l:410},{w:55,h:220,l:490}
+    ];
+    buildingData.forEach(d => {
+      const b = document.createElement('div');
+      b.className = 'building';
+      b.style.cssText = `width:${d.w}px;height:${d.h}px;left:${d.l}px`;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 3; c++) {
+        if (Math.random() > 0.4) {
+          const w = document.createElement('div');
+          w.className = 'window';
+          const delay = Math.random()*4;
+          w.style.cssText = `width:8px;height:10px;left:${8+c*18}px;bottom:${20+r*26}px;animation-delay:${delay}s;animation-duration:${2+Math.random()*3}s;opacity:${0.3+Math.random()*0.7}`;
+          b.appendChild(w);
+        }
+      }
+      scene.insertBefore(b, scene.querySelector('.neon-line'));
+    });
+    const rain = document.getElementById('rainContainer');
+    if (!rain) return;
+    for (let i = 0; i < 60; i++) {
+      const d = document.createElement('div');
+      d.className = 'raindrop';
+      d.style.cssText = `left:${Math.random()*100}%;height:${15+Math.random()*25}px;animation-duration:${0.4+Math.random()*0.6}s;animation-delay:${Math.random()*1}s;opacity:${0.2+Math.random()*0.4}`;
+      rain.appendChild(d);
+    }
+  })();
+
+  // INTERSECTION OBSERVER — FADE IN
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // GALLERY FILTER
+  function filterGallery(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.gallery-item').forEach(item => {
+      if (type === 'all' || item.dataset.type === type) {
+        item.style.display = '';
+        item.style.animation = 'fadeUp 0.4s ease forwards';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+
+  // LIGHTBOX
+  function openLightbox(type, src, title, sub) {
+    const lb = document.getElementById('lightbox');
+    const media = document.getElementById('lightboxMedia');
+    document.getElementById('lightboxTitle').textContent = title;
+    document.getElementById('lightboxSub').textContent = sub;
+    if (type === 'img') {
+      media.innerHTML = `<img src="/mnt/user-data/uploads/${src}" alt="${title}" />`;
+    } else {
+      media.innerHTML = `<video src="${src}" controls autoplay loop style="width:100%;border-radius:6px;border:1px solid var(--border);max-height:75vh;"></video>`;
+    }
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(e) {
+    if (e && e.target !== document.getElementById('lightbox') && !e.target.classList.contains('lightbox-close')) return;
+    const lb = document.getElementById('lightbox');
+    lb.classList.remove('open');
+    document.getElementById('lightboxMedia').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox({target: document.getElementById('lightbox')}); });
+
+  // Cursor on gallery items
+  document.querySelectorAll('.gallery-item, .filter-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='52px'; ring.style.height='52px'; ring.style.borderColor='rgba(181,57,10,0.7)'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(181,57,10,0.4)'; });
+  });
+
+</script>
+</body>
+</html>
